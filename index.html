@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TapVault</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root{
+  --bg:#0b1016;
+  --glass:rgba(255,255,255,.06);
+  --stroke:rgba(255,255,255,.10);
+  --text:#eaf0f7;
+  --muted:#9aa6b2;
+  --accent:#4aa3ff;
+  --good:#2dd97b;
+  --bad:#ff5b6b;
+  --shadow:0 30px 80px rgba(0,0,0,.60);
+  --r:22px;
+  --r2:16px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--text);
+  background:
+    radial-gradient(900px 600px at 10% -10%, rgba(74,163,255,.22), transparent 60%),
+    radial-gradient(700px 500px at 85% 0%, rgba(45,217,123,.12), transparent 55%),
+    var(--bg);
+}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 26px}
+.card{
+  border-radius:var(--r);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+  border:1px solid var(--stroke);
+  box-shadow: var(--shadow);
+  overflow:hidden;
+}
+.header{
+  padding:16px 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;
+  background: linear-gradient(135deg, rgba(74,163,255,.25), rgba(45,217,123,.14));
+  border:1px solid rgba(255,255,255,.10);
+  font-weight:900;
+}
+.h1{font-size:18px;font-weight:900;margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:3px}
+select,input,button{
+  font-family:var(--font);
+  border:none; outline:none;
+  color:var(--text);
+  border-radius:14px;
+  background: rgba(10,14,20,.55);
+  border:1px solid rgba(255,255,255,.10);
+  padding:10px 12px;
+  font-size:14px;
+}
+.controls{display:flex;gap:10px;align-items:center}
+.pills{display:flex;gap:10px;padding:0 16px 14px}
+.pill{
+  flex:1;
+  background: rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:18px;
+  padding:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.pill span{color:var(--muted);font-size:12px}
+.pill b{font-size:16px}
+.btn{
+  width:100%;
+  padding:14px 14px;
+  border-radius:18px;
+  font-weight:1000;
+  background: linear-gradient(135deg, rgba(74,163,255,.95), rgba(74,163,255,.55));
+  border:1px solid rgba(74,163,255,.30);
+  cursor:pointer;
+}
+.btn.secondary{
+  background: rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);
+}
+.section{padding:0 16px 16px;display:grid;gap:12px}
+.tapCard{
+  border-radius:18px;
+  background: rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);
+  padding:14px;
+  display:grid;gap:10px;
+}
+.coin{
+  height:150px;border-radius:22px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), transparent 55%),
+              linear-gradient(135deg, rgba(74,163,255,.30), rgba(45,217,123,.15));
+  border:1px solid rgba(255,255,255,.10);
+  display:grid;place-items:center;
+  user-select:none;
+  cursor:pointer;
+}
+.coin:active{transform:scale(.99)}
+.coin b{font-size:26px;letter-spacing:.6px}
+.hint{font-size:12px;color:var(--muted);line-height:1.3}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background: rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);
+  padding:8px 10px;border-radius:999px;
+  font-size:12px;color:var(--muted);
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modalBack{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  display:none;
+  align-items:center;justify-content:center;
+  padding:16px;
+}
+.modal{
+  width:100%;max-width:520px;
+  border-radius:22px;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 30px 90px rgba(0,0,0,.65);
+  padding:14px;
+}
+.modal h3{margin:6px 0 6px;font-size:16px}
+.sliderWrap{
+  background: rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  padding:12px;
+}
+.slider{
+  width:100%;
+}
+.small{font-size:12px;color:var(--muted)}
+.ok{color:var(--good);font-weight:900}
+.bad{color:var(--bad);font-weight:900}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">TV</div>
+        <div>
+          <div class="h1">TapVault</div>
+          <div class="sub" id="sub">Тапай → копи монеты → меняй на ⭐</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="lang">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pills">
+      <div class="pill"><span id="l_coins">Монеты</span><b id="coins">0</b></div>
+      <div class="pill"><span id="l_rate">Курс</span><b id="rate">500k → 50⭐</b></div>
+      <div class="pill"><span id="l_status">PRO</span><b id="pro">OFF</b></div>
+    </div>
+
+    <div class="section">
+
+      <div class="tapCard">
+        <div class="badge" id="userBadge">👤 Гость</div>
+
+        <div class="coin" id="coin">
+          <div style="text-align:center">
+            <b id="tapText">TAP</b><br>
+            <span class="small" id="tapSub">нажми по монете</span>
+          </div>
+        </div>
+
+        <div class="row2">
+          <button class="btn secondary" id="btnPro">PRO за 150₽</button>
+          <button class="btn" id="btnSwap">Обменять на ⭐</button>
+        </div>
+
+        <div class="hint" id="hint">
+          Важно: обмен и защита от ботов будут через “мозг” (Cloudflare Worker).
+          Сейчас это демо-экран, чтобы всё красиво открывалось в Telegram.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Anti-bot modal -->
+<div class="modalBack" id="abBack">
+  <div class="modal">
+    <h3 id="abTitle">Проверка</h3>
+    <div class="small" id="abText">Сдвинь ползунок вправо, чтобы продолжить.</div>
+
+    <div class="sliderWrap" style="margin-top:10px">
+      <input class="slider" id="abSlider" type="range" min="0" max="100" value="0">
+      <div class="small" id="abMsg" style="margin-top:8px"></div>
+    </div>
+
+    <button class="btn" style="margin-top:12px" id="abBtn">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+try{ tg?.ready(); }catch(e){}
+
+const TR = {
+  ru:{
+    sub:"Тапай → копи монеты → меняй на ⭐",
+    coins:"Монеты", status:"PRO", rate:"Курс",
+    tap:"TAP", tapSub:"нажми по монете",
+    pro:"PRO за 150₽", swap:"Обменять на ⭐",
+    guest:"👤 Гость",
+    checkTitle:"Проверка",
+    checkText:"Сдвинь ползунок вправо, чтобы продолжить.",
+    checkOk:"Готово ✅",
+    checkNeed:"Сдвинь до конца.",
+    continue:"Продолжить",
+    proInfo:"PRO: быстрее накопление, чаще обмен, бонусы. Получить код — напиши админу.",
+    swapInfo:"Обмен — заявка админу. После подтверждения монеты спишутся.",
+  },
+  en:{
+    sub:"Tap → earn coins → swap for ⭐",
+    coins:"Coins", status:"PRO", rate:"Rate",
+    tap:"TAP", tapSub:"tap the coin",
+    pro:"PRO for 150₽", swap:"Swap for ⭐",
+    guest:"👤 Guest",
+    checkTitle:"Verification",
+    checkText:"Slide to the right to continue.",
+    checkOk:"Done ✅",
+    checkNeed:"Slide to the end.",
+    continue:"Continue",
+    proInfo:"PRO: faster earning, more swaps, bonuses. Contact admin to get a code.",
+    swapInfo:"Swap creates a request to admin. After approval coins are deducted.",
+  }
+};
+
+let lang = localStorage.getItem("tv_lang") || "ru";
+let coins = Number(localStorage.getItem("tv_coins") || "0");
+let pro = localStorage.getItem("tv_pro") === "1";
+
+/* антибот: каждые 30–40 секунд (случайно) */
+let nextCheckAt = Date.now() + rand(30000, 40000);
+let blocked = false;
+
+function rand(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
+
+function t(k){ return TR[lang][k] || k; }
+
+function applyLang(){
+  document.getElementById("sub").textContent = t("sub");
+  document.getElementById("l_coins").textContent = t("coins");
+  document.getElementById("l_rate").textContent = t("rate");
+  document.getElementById("l_status").textContent = t("status");
+  document.getElementById("tapText").textContent = t("tap");
+  document.getElementById("tapSub").textContent = t("tapSub");
+  document.getElementById("btnPro").textContent = t("pro");
+  document.getElementById("btnSwap").textContent = t("swap");
+  document.getElementById("abTitle").textContent = t("checkTitle");
+  document.getElementById("abText").textContent = t("checkText");
+  document.getElementById("abBtn").textContent = t("continue");
+}
+applyLang();
+document.getElementById("lang").value = lang;
+
+function render(){
+  document.getElementById("coins").textContent = coins.toLocaleString(lang==="ru"?"ru-RU":"en-US");
+  document.getElementById("pro").textContent = pro ? "ON" : "OFF";
+}
+render();
+
+/* показать юзера из Telegram */
+(function(){
+  const user = tg?.initDataUnsafe?.user;
+  if(user){
+    const name = (user.username ? "@"+user.username : (user.first_name||"User"));
+    document.getElementById("userBadge").textContent = "👤 " + name;
+  }else{
+    document.getElementById("userBadge").textContent = t("guest");
+  }
+})();
+
+/* антибот модалка */
+function openCheck(){
+  blocked = true;
+  const back = document.getElementById("abBack");
+  const slider = document.getElementById("abSlider");
+  const msg = document.getElementById("abMsg");
+  slider.value = 0;
+  msg.textContent = "";
+  back.style.display = "flex";
+}
+function closeCheck(){
+  blocked = false;
+  document.getElementById("abBack").style.display = "none";
+  nextCheckAt = Date.now() + rand(30000, 40000);
+}
+
+document.getElementById("abBtn").onclick = ()=>{
+  const slider = document.getElementById("abSlider");
+  const msg = document.getElementById("abMsg");
+  if(Number(slider.value) >= 98){
+    msg.textContent = t("checkOk");
+    msg.className = "small ok";
+    setTimeout(closeCheck, 350);
+  }else{
+    msg.textContent = t("checkNeed");
+    msg.className = "small bad";
+  }
+};
+
+/* клик по монете (демо начисление) */
+document.getElementById("coin").onclick = ()=>{
+  if(blocked) return;
+
+  // если пришло время проверки — открываем
+  if(Date.now() >= nextCheckAt){
+    openCheck();
+    return;
+  }
+
+  const add = pro ? 2 : 1; // демо (потом это будет считать сервер)
+  coins += add;
+  localStorage.setItem("tv_coins", String(coins));
+  render();
+};
+
+/* кнопки */
+document.getElementById("btnPro").onclick = ()=>{
+  alert(t("proInfo"));
+};
+document.getElementById("btnSwap").onclick = ()=>{
+  alert(t("swapInfo"));
+};
+
+/* язык */
+document.getElementById("lang").onchange = (e)=>{
+  lang = e.target.value;
+  localStorage.setItem("tv_lang", lang);
+  applyLang();
+  render();
+};
+</script>
+</body>
+</html>

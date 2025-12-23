@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TapVault</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root{
+  --bg1:#071a2f;
+  --bg2:#0a3a70;
+  --glass:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.12);
+  --text:#eef6ff;
+  --muted:rgba(238,246,255,.68);
+  --accent:#4aa3ff;
+  --good:#2dd97b;
+  --bad:#ff5b6b;
+  --shadow:0 30px 90px rgba(0,0,0,.55);
+  --r1:22px;
+  --r2:16px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--text);
+  background:
+    radial-gradient(900px 700px at 20% -15%, rgba(74,163,255,.22), transparent 60%),
+    radial-gradient(800px 600px at 85% 0%, rgba(45,217,123,.12), transparent 55%),
+    linear-gradient(180deg, var(--bg2), var(--bg1));
+  overflow-x:hidden;
+}
+.wrap{max-width:640px;margin:0 auto;padding:14px 12px 18px}
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+  border:1px solid var(--stroke);
+  border-radius:var(--r1);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+/* TOP BAR */
+.topbar{
+  padding:12px 12px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.user{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:999px;
+  padding:8px 10px;
+}
+.avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.12);
+  display:grid;place-items:center;
+  font-weight:900;
+}
+.user b{font-size:12px}
+.user span{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:8px;align-items:center}
+select{
+  background:rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--text);
+  padding:9px 10px;
+  border-radius:14px;
+  font-weight:800;
+}
+
+/* STATS STRIP */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:8px;
+  padding:0 12px 10px;
+}
+.stat{
+  background:rgba(0,0,0,.16);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  padding:10px 10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.stat span{font-size:11px;color:var(--muted)}
+.stat b{font-size:14px;letter-spacing:.2px}
+.ico{font-size:14px;margin-right:6px}
+
+/* ACTION ROW */
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  padding:0 12px 12px;
+}
+.action{
+  background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:18px;
+  padding:12px;
+  min-height:72px;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:6px;
+  cursor:pointer;
+}
+.action b{font-size:12px}
+.action span{font-size:11px;color:var(--muted)}
+
+/* MAIN STAGE */
+.stage{
+  margin:0 12px 12px;
+  background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.05));
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:22px;
+  overflow:hidden;
+  position:relative;
+}
+.stageHeader{
+  padding:12px 12px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+}
+.logo{
+  width:44px;height:44px;border-radius:16px;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), rgba(74,163,255,.10));
+  border:1px solid rgba(255,255,255,.12);
+  display:grid;place-items:center;
+  font-weight:1000;
+}
+.brandTxt b{display:block;font-size:16px}
+.brandTxt span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.stageBody{
+  padding:12px;
+  display:grid;
+  place-items:center;
+  min-height:340px;
+}
+.platform{
+  width:88%;
+  max-width:420px;
+  height:150px;
+  border-radius:999px;
+  background:radial-gradient(circle at 50% 40%, rgba(74,163,255,.25), rgba(0,0,0,.18));
+  border:1px solid rgba(255,255,255,.10);
+  position:absolute;
+  bottom:64px;
+  filter:blur(.0px);
+}
+.character{
+  width:190px;height:210px;
+  border-radius:24px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.22), transparent 55%),
+    linear-gradient(135deg, rgba(74,163,255,.22), rgba(45,217,123,.10));
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 20px 70px rgba(0,0,0,.45);
+  display:grid;place-items:center;
+  user-select:none;
+  position:relative;
+}
+.character:active{transform:scale(.99)}
+.character .face{font-size:64px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.tapHint{
+  margin-top:10px;
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+}
+
+/* BOTTOM NAV */
+.bottomNav{
+  margin:0 12px 12px;
+  background:rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:22px;
+  padding:10px;
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:8px;
+}
+.navBtn{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);
+  color:var(--text);
+  border-radius:18px;
+  padding:10px 8px;
+  font-weight:900;
+  font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;
+}
+.navBtn.active{
+  background:rgba(74,163,255,.22);
+  border-color:rgba(74,163,255,.30);
+}
+.small{font-size:12px;color:var(--muted);line-height:1.3;padding:0 12px 14px}
+
+/* MODAL (anti-bot) */
+.backdrop{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  display:none;
+  align-items:center;justify-content:center;
+  padding:16px;
+  z-index:99;
+}
+.modal{
+  width:100%;max-width:520px;
+  border-radius:22px;
+  background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 90px rgba(0,0,0,.65);
+  padding:14px;
+}
+.modal h3{margin:6px 0 6px;font-size:16px}
+.sliderWrap{
+  background:rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  padding:12px;
+  margin-top:10px;
+}
+input[type="range"]{width:100%}
+.btn{
+  width:100%;
+  padding:14px;
+  border-radius:18px;
+  border:1px solid rgba(74,163,255,.30);
+  background:linear-gradient(135deg, rgba(74,163,255,.95), rgba(74,163,255,.55));
+  color:var(--text);
+  font-weight:1000;
+  cursor:pointer;
+  margin-top:12px;
+}
+.ok{color:var(--good);font-weight:900}
+.bad{color:var(--bad);font-weight:900}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <div class="topbar">
+      <div class="user">
+        <div class="avatar">TV</div>
+        <div>
+          <b id="uName">Guest</b><br>
+          <span id="uLevel">Lv. 1</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="lang">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span id="sCoinsT">Coins</span><b><span class="ico">🪙</span><span id="coins">0</span></b></div>
+      <div class="stat"><span id="sRateT">Rate</span><b><span class="ico">⭐</span><span id="rate">500k→50</span></b></div>
+      <div class="stat"><span id="sProT">PRO</span><b><span class="ico">⚡</span><span id="pro">OFF</span></b></div>
+      <div class="stat"><span id="sCheckT">Anti-bot</span><b><span class="ico">🛡️</span><span id="ab">ON</span></b></div>
+    </div>
+
+    <div class="actions">
+      <div class="action" id="btnDaily">
+        <b id="aDailyT">Daily</b>
+        <span id="aDailyS">bonus & streak</span>
+      </div>
+      <div class="action" id="btnPro">
+        <b id="aProT">PRO</b>
+        <span id="aProS">150₽ via code</span>
+      </div>
+      <div class="action" id="btnSwap">
+        <b id="aSwapT">Swap</b>
+        <span id="aSwapS">coins → ⭐</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stageHeader">
+        <div class="brand">
+          <div class="logo">TV</div>
+          <div class="brandTxt">
+            <b id="title">TapVault</b>
+            <span id="subtitle">Tap to earn coins</span>
+          </div>
+        </div>
+        <div style="font-size:20px;opacity:.9">⚙️</div>
+      </div>
+
+      <div class="stageBody">
+        <div class="platform"></div>
+
+        <!-- “Персонаж” (пока emoji, потом можем заменить на картинку) -->
+        <div class="character" id="character" title="tap">
+          <div class="face">🐹</div>
+        </div>
+
+        <div class="tapHint" id="tapHint">Нажимай на хомяка, чтобы копить монеты</div>
+      </div>
+    </div>
+
+    <div class="bottomNav">
+      <div class="navBtn active" id="navGame"><div>🎮</div><div id="nGame">Game</div></div>
+      <div class="navBtn" id="navStore"><div>🛒</div><div id="nStore">Store</div></div>
+      <div class="navBtn" id="navLeaders"><div>🏆</div><div id="nLead">Leaders</div></div>
+      <div class="navBtn" id="navProfile"><div>👤</div><div id="nProf">Profile</div></div>
+    </div>
+
+    <div class="small" id="note">
+      Это демо-дизайн. Следующий шаг — подключаем “мозг” (Cloudflare Worker), чтобы клики были честные и без накрутки.
+    </div>
+
+  </div>
+</div>
+
+<!-- Anti-bot Modal -->
+<div class="backdrop" id="abBack">
+  <div class="modal">
+    <h3 id="abTitle">Проверка</h3>
+    <div class="small" id="abText">Сдвинь ползунок вправо, чтобы продолжить.</div>
+
+    <div class="sliderWrap">
+      <input id="abSlider" type="range" min="0" max="100" value="0">
+      <div class="small" id="abMsg" style="margin-top:8px"></div>
+    </div>
+
+    <button class="btn" id="abBtn">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+try{ tg?.ready(); }catch(e){}
+
+const TR = {
+  ru:{
+    title:"TapVault",
+    subtitle:"Тапай → копи → меняй на ⭐",
+    tapHint:"Нажимай на хомяка, чтобы копить монеты",
+    note:"Это демо-дизайн. Следующий шаг — подключаем “мозг” (Cloudflare Worker), чтобы клики были честные и без накрутки.",
+    coins:"Монеты", rate:"Курс", pro:"PRO", ab:"Антибот",
+    dailyT:"Шифр дня", dailyS:"бонус и серия",
+    proT:"PRO", proS:"150₽ по коду",
+    swapT:"Обмен", swapS:"монеты → ⭐",
+    navGame:"Проект", navStore:"Магазин", navLead:"Топ", navProf:"Профиль",
+    checkTitle:"Проверка",
+    checkText:"Сдвинь ползунок вправо, чтобы продолжить.",
+    checkNeed:"Сдвинь до конца.",
+    checkOk:"Готово ✅",
+    cont:"Продолжить",
+    proInfo:"PRO за 150₽: получи промокод у админа (позже сделаем ввод кода прямо тут).",
+    swapInfo:"Обмен: позже сделаем заявку админу и списание монет после подтверждения.",
+    dailyInfo:"Ежедневный бонус добавим после подключения бэка (Worker)."
+  },
+  en:{
+    title:"TapVault",
+    subtitle:"Tap → earn → swap for ⭐",
+    tapHint:"Tap the hamster to earn coins",
+    note:"This is a design demo. Next step: connect a Cloudflare Worker to make taps fair and anti-cheat.",
+    coins:"Coins", rate:"Rate", pro:"PRO", ab:"Anti-bot",
+    dailyT:"Daily code", dailyS:"bonus & streak",
+    proT:"PRO", proS:"150₽ via code",
+    swapT:"Swap", swapS:"coins → ⭐",
+    navGame:"Project", navStore:"Store", navLead:"Top", navProf:"Profile",
+    checkTitle:"Verification",
+    checkText:"Slide to the right to continue.",
+    checkNeed:"Slide to the end.",
+    checkOk:"Done ✅",
+    cont:"Continue",
+    proInfo:"PRO for 150₽: get a promo code from admin (we’ll add code input next).",
+    swapInfo:"Swap: next we’ll add request-to-admin + approval deduction via Worker.",
+    dailyInfo:"Daily bonus will be added after Worker connection."
+  }
+};
+
+let lang = localStorage.getItem("tv_lang") || "ru";
+let coins = Number(localStorage.getItem("tv_coins") || "0");
+let pro = localStorage.getItem("tv_pro") === "1";
+
+let nextCheckAt = Date.now() + rand(30000, 40000);
+let blocked = false;
+
+function rand(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
+function t(k){ return TR[lang][k] || k; }
+
+function applyLang(){
+  title.textContent = t("title");
+  subtitle.textContent = t("subtitle");
+  tapHint.textContent = t("tapHint");
+  note.textContent = t("note");
+
+  sCoinsT.textContent = t("coins");
+  sRateT.textContent = t("rate");
+  sProT.textContent = t("pro");
+  sCheckT.textContent = t("ab");
+
+  aDailyT.textContent = t("dailyT");
+  aDailyS.textContent = t("dailyS");
+  aProT.textContent = t("proT");
+  aProS.textContent = t("proS");
+  aSwapT.textContent = t("swapT");
+  aSwapS.textContent = t("swapS");
+
+  nGame.textContent = t("navGame");
+  nStore.textContent = t("navStore");
+  nLead.textContent = t("navLead");
+  nProf.textContent = t("navProf");
+
+  abTitle.textContent = t("checkTitle");
+  abText.textContent = t("checkText");
+  abBtn.textContent = t("cont");
+}
+langEl.value = lang;
+
+function render(){
+  coinsEl.textContent = coins.toLocaleString(lang==="ru"?"ru-RU":"en-US");
+  proEl.textContent = pro ? "ON" : "OFF";
+}
+function initUser(){
+  const user = tg?.initDataUnsafe?.user;
+  if(user){
+    const uname = user.username ? "@"+user.username : (user.first_name || "User");
+    uName.textContent = uname;
+  }else{
+    uName.textContent = "Guest";
+  }
+  uLevel.textContent = "Lv. 1";
+}
+
+function openCheck(){
+  blocked = true;
+  abBack.style.display = "flex";
+  abSlider.value = 0;
+  abMsg.textContent = "";
+  abMsg.className = "small";
+}
+function closeCheck(){
+  blocked = false;
+  abBack.style.display = "none";
+  nextCheckAt = Date.now() + rand(30000, 40000);
+}
+
+abBtn.onclick = ()=>{
+  if(Number(abSlider.value) >= 98){
+    abMsg.textContent = t("checkOk");
+    abMsg.className = "small ok";
+    setTimeout(closeCheck, 350);
+  }else{
+    abMsg.textContent = t("checkNeed");
+    abMsg.className = "small bad";
+  }
+};
+
+character.onclick = ()=>{
+  if(blocked) return;
+  if(Date.now() >= nextCheckAt){
+    openCheck();
+    return;
+  }
+  coins += (pro ? 2 : 1);
+  localStorage.setItem("tv_coins", String(coins));
+  render();
+};
+
+btnPro.onclick = ()=> alert(t("proInfo"));
+btnSwap.onclick = ()=> alert(t("swapInfo"));
+btnDaily.onclick = ()=> alert(t("dailyInfo"));
+
+langEl.onchange = (e)=>{
+  lang = e.target.value;
+  localStorage.setItem("tv_lang", lang);
+  applyLang();
+  render();
+};
+
+function navActive(id){
+  document.querySelectorAll(".navBtn").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+navGame.onclick = ()=> navActive("navGame");
+navStore.onclick = ()=> navActive("navStore");
+navLeaders.onclick = ()=> navActive("navLeaders");
+navProfile.onclick = ()=> navActive("navProfile");
+
+/* Bind DOM ids */
+const langEl = document.getElementById("lang");
+const coinsEl = document.getElementById("coins");
+const proEl = document.getElementById("pro");
+
+const title = document.getElementById("title");
+const subtitle = document.getElementById("subtitle");
+const tapHint = document.getElementById("tapHint");
+const note = document.getElementById("note");
+
+const sCoinsT = document.getElementById("sCoinsT");
+const sRateT = document.getElementById("sRateT");
+const sProT = document.getElementById("sProT");
+const sCheckT = document.getElementById("sCheckT");
+
+const aDailyT = document.getElementById("aDailyT");
+const aDailyS = document.getElementById("aDailyS");
+const aProT = document.getElementById("aProT");
+const aProS = document.getElementById("aProS");
+const aSwapT = document.getElementById("aSwapT");
+const aSwapS = document.getElementById("aSwapS");
+
+const nGame = document.getElementById("nGame");
+const nStore = document.getElementById("nStore");
+const nLead = document.getElementById("nLead");
+const nProf = document.getElementById("nProf");
+
+const character = document.getElementById("character");
+const btnDaily = document.getElementById("btnDaily");
+const btnPro = document.getElementById("btnPro");
+const btnSwap = document.getElementById("btnSwap");
+
+const uName = document.getElementById("uName");
+const uLevel = document.getElementById("uLevel");
+
+const abBack = document.getElementById("abBack");
+const abTitle = document.getElementById("abTitle");
+const abText = document.getElementById("abText");
+const abSlider = document.getElementById("abSlider");
+const abMsg = document.getElementById("abMsg");
+const abBtn = document.getElementById("abBtn");
+
+const navGame = document.getElementById("navGame");
+const navStore = document.getElementById("navStore");
+const navLeaders = document.getElementById("navLeaders");
+const navProfile = document.getElementById("navProfile");
+
+/* init */
+applyLang();
+render();
+initUser();
+</script>
+</body>
+</html>
